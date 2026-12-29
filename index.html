@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe4">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="上岸手记">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="为行测六大板块与申论积累打造的个人笔记：本机优先、多端同步，支持高亮与手写，随时导出 PDF。">
+  <title>上岸手记 · 行测申论笔记</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <aside id="sidebar" class="sidebar" aria-label="导航">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-seal" aria-hidden="true">岸</div>
+          <div class="brand-text">
+            <strong>上岸手记</strong>
+            <span>行测 · 申论</span>
+          </div>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarClose" type="button" aria-label="关闭菜单">
+          <span class="ico" data-icon="x"></span>
+        </button>
+      </div>
+
+      <button class="side-new" id="sideNewBtn" type="button">
+        <span class="ico" data-icon="plus"></span>
+        <span>新建笔记</span>
+      </button>
+
+      <nav class="side-nav" aria-label="笔记本">
+        <button class="nav-item" id="navAll" data-module="all" type="button">
+          <span class="nav-ico nav-ico-all"><span class="ico" data-icon="list"></span></span>
+          <span class="nav-label">全部笔记</span>
+          <span class="nav-count" id="countAll">0</span>
+        </button>
+
+        <div class="side-section">
+          <span>行测 · 六大板块</span>
+          <span class="side-section-line"></span>
+        </div>
+        <div id="moduleNavXingce" class="nav-group"></div>
+
+        <div class="side-section">
+          <span>申论 · 素材积累</span>
+          <span class="side-section-line"></span>
+        </div>
+        <div id="moduleNavShenlun" class="nav-group"></div>
+      </nav>
+
+      <div class="side-tools">
+        <button class="side-tool" id="sideReviewBtn" type="button">
+          <span class="side-tool-ico"><span class="ico" data-icon="review"></span></span>
+          <span class="side-tool-text">
+            <strong>错题复习</strong>
+            <small>把不会的，变成会的</small>
+          </span>
+          <span class="side-badge" id="dueBadge">0</span>
+        </button>
+        <button class="side-tool" id="sideHelpBtn" type="button">
+          <span class="side-tool-ico"><span class="ico" data-icon="help"></span></span>
+          <span class="side-tool-text">
+            <strong>使用说明</strong>
+            <small>同步、导出与安装</small>
+          </span>
+          <span class="ico side-chevron" data-icon="chevronRight"></span>
+        </button>
+      </div>
+
+      <div class="sidebar-foot">
+        <button class="side-sync" id="sideSyncBtn" type="button">
+          <span class="sync-orb" id="sideSyncOrb"></span>
+          <span class="ico" data-icon="cloud"></span>
+          <span class="side-sync-text" id="sideSyncText">仅保存在本机</span>
+          <span class="ico side-chevron" data-icon="chevronRight"></span>
+        </button>
+        <p class="sidebar-quote">把每一次复盘，变成下一次的底气。</p>
+      </div>
+    </aside>
+
+    <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+    <div class="main-area" id="mainArea">
+      <div class="topbar-wrap" id="topbarWrap">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开菜单">
+            <span class="ico" data-icon="menu"></span>
+          </button>
+          <div class="page-heading">
+            <h1 id="pageTitle">上岸手记</h1>
+            <p id="pageSubtitle">行测六大板块 · 申论积累</p>
+          </div>
+          <div class="top-actions">
+            <button class="top-btn" id="searchBtn" type="button" aria-label="搜索笔记">
+              <span class="ico" data-icon="search"></span>
+              <span class="btn-label">搜索</span>
+            </button>
+            <button class="top-btn" id="exportBtn" type="button" aria-label="导出笔记">
+              <span class="ico" data-icon="download"></span>
+              <span class="btn-label">导出</span>
+            </button>
+            <button class="top-sync" id="syncBadge" type="button" title="云同步">
+              <span class="ico top-sync-cloud" data-icon="cloud"></span>
+              <span class="sync-dot"></span>
+              <span class="top-sync-text" id="syncBadgeText">仅本机</span>
+            </button>
+            <button class="top-new" id="newNoteBtn" type="button" aria-label="新建笔记">
+              <span class="ico" data-icon="plus"></span>
+              <span class="top-new-label">新建</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="search-panel" id="searchPanel" hidden>
+          <div class="search-box">
+            <span class="ico search-box-ico" data-icon="search"></span>
+            <input id="searchInput" type="search" placeholder="搜索标题、内容、标签、题型…" autocomplete="off" enterkeyhint="search" aria-label="搜索笔记">
+            <button id="searchClear" class="search-clear" type="button" aria-label="清除搜索">
+              <span class="ico" data-icon="x"></span>
+            </button>
+          </div>
+          <div class="search-meta">
+            <span id="searchCount">输入关键词，搜索全部笔记</span>
+            <button id="searchClose" class="text-btn" type="button">收起</button>
+          </div>
+        </div>
+      </div>
+
+      <main class="content" id="content">
+        <div class="overview" id="overview" hidden></div>
+
+        <div class="filter-area" id="filterArea">
+          <div class="filter-row">
+            <div class="type-chips" id="typeChips" role="group" aria-label="按类型筛选"></div>
+            <label class="sort-select">
+              <span class="sr-only">排序方式</span>
+              <select id="sortSelect" aria-label="排序方式">
+                <option value="updated">最近更新</option>
+                <option value="created">最近创建</option>
+                <option value="title">标题排序</option>
+                <option value="review">复习优先</option>
+              </select>
+              <span class="ico" data-icon="chevronDown"></span>
+            </label>
+          </div>
+          <div class="sub-row" id="subRow" hidden>
+            <span class="sub-label">题型 / 子类</span>
+            <div class="sub-chips" id="subChips"></div>
+          </div>
+          <div class="list-meta" id="listMeta"></div>
+        </div>
+
+        <div class="note-grid" id="noteGrid"></div>
+        <div id="emptyState" class="empty-state" hidden></div>
+        <div id="bootLoading" class="boot-loading">
+          <span class="loading-mark">岸</span>
+          <p>正在打开你的笔记…</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 笔记编辑器 -->
+  <div class="editor-layer" id="editorLayer" hidden aria-hidden="true">
+    <div class="editor-shell">
+      <header class="editor-head">
+        <button class="editor-back" id="editorBack" type="button" aria-label="返回笔记列表">
+          <span class="ico" data-icon="arrowLeft"></span>
+        </button>
+        <input class="editor-title-input" id="editorTitle" type="text" maxlength="500" placeholder="给这条笔记起个标题（可选）" autocomplete="off" aria-label="笔记标题">
+        <div class="editor-save-wrap">
+          <span class="editor-save-state" id="editorSaveState">已保存</span>
+          <button class="icon-btn editor-more-btn" id="editorMoreBtn" type="button" aria-label="更多操作">
+            <span class="ico" data-icon="more"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="editor-attrbar" id="editorAttrbar">
+        <label class="attr-pill">
+          <span>板块</span>
+          <select id="editorModule" aria-label="所属板块"></select>
+        </label>
+        <label class="attr-pill">
+          <span>类型</span>
+          <select id="editorType" aria-label="笔记类型"></select>
+        </label>
+        <label class="attr-field">
+          <span>题型</span>
+          <input id="editorSubcategory" type="text" list="subcategoryList" placeholder="如：图形推理" maxlength="60" autocomplete="off" aria-label="题型或子分类">
+        </label>
+        <label class="attr-field attr-tags">
+          <span>标签</span>
+          <input id="editorTags" type="text" placeholder="用逗号分隔" maxlength="200" autocomplete="off" aria-label="标签">
+        </label>
+        <label class="attr-toggle">
+          <input type="checkbox" id="editorPin">
+          <span>置顶</span>
+        </label>
+        <label class="attr-toggle">
+          <input type="checkbox" id="editorSrs">
+          <span>加入复习</span>
+        </label>
+        <datalist id="subcategoryList"></datalist>
+      </div>
+
+      <div class="editor-toolbar" id="editorToolbar" role="toolbar" aria-label="编辑工具栏">
+        <div class="tool-group">
+          <button class="tool-btn" type="button" data-cmd="undo" title="撤销" aria-label="撤销"><span class="ico" data-icon="undo"></span></button>
+          <button class="tool-btn" type="button" data-cmd="redo" title="重做" aria-label="重做"><span class="ico" data-icon="redo"></span></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool-btn tool-letter" type="button" data-cmd="bold" title="加粗" aria-label="加粗"><strong>B</strong></button>
+          <button class="tool-btn tool-letter" type="button" data-cmd="italic" title="斜体" aria-label="斜体"><em>I</em></button>
+          <button class="tool-btn tool-letter" type="button" data-cmd="underline" title="下划线" aria-label="下划线"><span class="u-line">U</span></button>
+          <button class="tool-btn tool-letter" type="button" data-cmd="strikeThrough" title="删除线" aria-label="删除线"><span class="s-line">S</span></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool-btn tool-text" type="button" data-cmd="formatBlock" data-value="p" title="正文" aria-label="正文">正文</button>
+          <button class="tool-btn tool-text" type="button" data-cmd="formatBlock" data-value="h2" title="大标题" aria-label="大标题">H2</button>
+          <button class="tool-btn tool-text" type="button" data-cmd="formatBlock" data-value="h3" title="小标题" aria-label="小标题">H3</button>
+        </div>
+        <div class="tool-group">
+          <button class="tool-btn" type="button" data-cmd="insertUnorderedList" title="无序列表" aria-label="无序列表"><span class="ico" data-icon="list"></span></button>
+          <button class="tool-btn" type="button" data-cmd="insertOrderedList" title="有序列表" aria-label="有序列表"><span class="ico" data-icon="listOrdered"></span></button>
+          <button class="tool-btn tool-text" type="button" data-action="checklist" title="插入待办方框" aria-label="插入待办方框">☐ 待办</button>
+        </div>
+        <div class="tool-group">
+          <button class="tool-btn tool-highlight" type="button" id="hlToggle" title="高亮" aria-label="高亮">
+            <span class="hl-letter">A</span>
+            <span class="hl-bar"></span>
+          </button>
+          <button class="tool-btn" type="button" data-cmd="justifyLeft" title="左对齐" aria-label="左对齐"><span class="ico" data-icon="alignLeft"></span></button>
+          <button class="tool-btn" type="button" data-cmd="justifyCenter" title="居中" aria-label="居中"><span class="ico" data-icon="alignCenter"></span></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool-btn" type="button" id="insertImageBtn" title="插入图片" aria-label="插入图片"><span class="ico" data-icon="image"></span></button>
+          <button class="tool-btn" type="button" id="handwritingBtn" title="手写/画图" aria-label="手写或画图"><span class="ico" data-icon="brush"></span></button>
+          <button class="tool-btn tool-text" type="button" id="templateBtn" title="插入或套用模板" aria-label="模板">模板</button>
+          <button class="tool-btn" type="button" data-action="removeFormat" title="清除格式" aria-label="清除格式"><span class="ico" data-icon="eraser"></span></button>
+        </div>
+        <input type="file" id="imageInput" accept="image/*" hidden>
+      </div>
+
+      <div class="editor-content-wrap" id="editorContentWrap">
+        <div class="editor-content" id="editorContent" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false" data-placeholder="开始记录你的思路、错题、考点…… 选中文字可以高亮，点工具栏可插入图片或手写。"></div>
+      </div>
+
+      <footer class="editor-foot">
+        <span class="editor-info" id="editorInfo"></span>
+        <button class="editor-delete" id="editorDeleteBtn" type="button">
+          <span class="ico" data-icon="trash"></span>
+          <span>删除笔记</span>
+        </button>
+      </footer>
+
+      <div class="ed-popover" id="highlightPopover" hidden>
+        <div class="popover-title">选择高亮颜色</div>
+        <div class="hl-colors" id="hlPalette"></div>
+        <button class="hl-clear" id="hlClear" type="button">清除所选文字的高亮</button>
+      </div>
+      <div class="ed-popover ed-popover-wide" id="templatePopover" hidden>
+        <div class="popover-title">选择模板</div>
+        <div class="template-list" id="templateList"></div>
+        <p class="popover-tip">模板只会追加到当前笔记末尾，不会删除你已经写的内容。</p>
+      </div>
+      <div class="ed-popover" id="editorMenuPopover" hidden>
+        <button type="button" class="popover-item" data-editor-menu="duplicate"><span class="ico" data-icon="copy"></span>复制为新笔记</button>
+        <button type="button" class="popover-item" data-editor-menu="export"><span class="ico" data-icon="download"></span>导出这一条</button>
+        <button type="button" class="popover-item danger" data-editor-menu="delete"><span class="ico" data-icon="trash"></span>删除笔记</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手写/画图面板 -->
+  <div class="hw-layer" id="hwLayer" hidden aria-hidden="true">
+    <div class="hw-sheet" role="dialog" aria-modal="true" aria-label="手写与画图">
+      <div class="hw-head">
+        <div class="hw-title">
+          <span class="ico" data-icon="brush"></span>
+          <strong>手写 / 画图</strong>
+        </div>
+        <button class="icon-btn" id="hwTopClose" type="button" aria-label="取消手写">
+          <span class="ico" data-icon="x"></span>
+        </button>
+      </div>
+      <div class="hw-tools" role="toolbar" aria-label="手写工具">
+        <div class="hw-tool-group">
+          <button class="hw-tool active" type="button" data-hw-tool="pen">笔</button>
+          <button class="hw-tool" type="button" data-hw-tool="eraser">橡皮</button>
+        </div>
+        <div class="hw-tool-group hw-colors" id="hwColors"></div>
+        <div class="hw-tool-group hw-sizes" id="hwSizes"></div>
+        <div class="hw-tool-group">
+          <button class="hw-tool" type="button" id="hwUndo">撤销</button>
+          <button class="hw-tool" type="button" id="hwClear">清空</button>
+        </div>
+      </div>
+      <div class="hw-canvas-wrap" id="hwCanvasWrap">
+        <canvas id="hwCanvas"></canvas>
+      </div>
+      <div class="hw-tip">在白色区域用手指书写或画图，完成后点“插入到笔记”。</div>
+      <div class="hw-actions">
+        <button class="btn ghost" id="hwCancel" type="button">取消</button>
+        <button class="btn primary" id="hwInsert" type="button">
+          <span class="ico" data-icon="check"></span>
+          插入到笔记
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+
+  <div id="printArea" class="print-area" hidden>
+    <div class="print-toolbar">
+      <button class="btn ghost" id="printBackBtn" type="button">
+        <span class="ico" data-icon="arrowLeft"></span>
+        返回笔记
+      </button>
+      <span class="print-toolbar-title" id="printToolbarTitle">导出预览</span>
+      <button class="btn primary" id="printGoBtn" type="button">
+        <span class="ico" data-icon="download"></span>
+        打印 / 存为 PDF
+      </button>
+    </div>
+    <div class="print-scroll">
+      <div class="print-document" id="printDocument"></div>
+    </div>
+  </div>
+
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">上岸手记需要启用 JavaScript 才能使用，请在浏览器设置中允许 JavaScript 后刷新页面。</div>
+  </noscript>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
