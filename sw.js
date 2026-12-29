@@ -1,6 +1,6 @@
 // 上岸手记的离线外壳。只缓存同源静态资源；GitHub API（跨域）和本机 /api 请求永远走网络，不碰同步数据。
 
-const CACHE_NAME = "shangan-shell-20261229-4";
+const CACHE_NAME = "shangan-shell-20261229-5";
 
 const APP_SHELL = [
   "./",
@@ -48,13 +48,22 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-async function putInCache(request, response) {
+async function putInCache(cache, key, response) {
   if (!response || !response.ok) return;
   try {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.put(request, response.clone());
+    await cache.put(key, response.clone());
   } catch (error) {
     /* 缓存失败不应该影响页面使用 */
+  }
+}
+
+async function refresh(event, request, cache, key) {
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) await putInCache(cache, key, response);
+    return response;
+  } catch (error) {
+    return null;
   }
 }
 
@@ -69,39 +78,31 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then(async (response) => {
-          if (response && response.ok) {
-            try {
-              const cache = await caches.open(CACHE_NAME);
-              await cache.put("./index.html", response.clone());
-            } catch (error) {
-              /* ignore */
-            }
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cache = await caches.open(CACHE_NAME);
-          return (
-            (await cache.match("./index.html")) ||
-            (await cache.match("./")) ||
-            Response.error()
-          );
-        })
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = (await cache.match("./index.html")) || (await cache.match("./"));
+        if (cached) {
+          // 先秒开旧壳，后台换新；GitHub Pages 慢时不会卡在启动页。
+          event.waitUntil(refresh(event, request, cache, "./index.html"));
+          return cached;
+        }
+        const fresh = await refresh(event, request, cache, "./index.html");
+        return fresh || Response.error();
+      })()
     );
     return;
   }
 
   event.respondWith(
-    fetch(request)
-      .then(async (response) => {
-        await putInCache(request, response);
-        return response;
-      })
-      .catch(async () => {
-        const cached = await caches.match(request);
-        return cached || Response.error();
-      })
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) {
+        event.waitUntil(refresh(event, request, cache, request));
+        return cached;
+      }
+      const fresh = await refresh(event, request, cache, request);
+      return fresh || Response.error();
+    })()
   );
 });
