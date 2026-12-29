@@ -1,10 +1,9 @@
 // 上岸手记的离线外壳。只缓存同源静态资源；GitHub API（跨域）和本机 /api 请求永远走网络，不碰同步数据。
 
-const CACHE_NAME = "shangan-shell-20261229-5";
+const CACHE_NAME = "shangan-shell-20261229-6";
 
 const APP_SHELL = [
   "./",
-  "./index.html",
   "./styles.css",
   "./manifest.webmanifest",
   "./assets/app.js",
@@ -57,7 +56,7 @@ async function putInCache(cache, key, response) {
   }
 }
 
-async function refresh(event, request, cache, key) {
+async function refresh(request, cache, key) {
   try {
     const response = await fetch(request);
     if (response && response.ok) await putInCache(cache, key, response);
@@ -80,13 +79,13 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
-        const cached = (await cache.match("./index.html")) || (await cache.match("./"));
+        const cached = await cache.match("./");
         if (cached) {
-          // 先秒开旧壳，后台换新；GitHub Pages 慢时不会卡在启动页。
-          event.waitUntil(refresh(event, request, cache, "./index.html"));
+          // 先秒开旧壳，后台换新；CDN/Pages 慢时不会卡在启动页。
+          event.waitUntil(refresh(request, cache, "./"));
           return cached;
         }
-        const fresh = await refresh(event, request, cache, "./index.html");
+        const fresh = await refresh(request, cache, "./");
         return fresh || Response.error();
       })()
     );
@@ -98,10 +97,10 @@ self.addEventListener("fetch", (event) => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
       if (cached) {
-        event.waitUntil(refresh(event, request, cache, request));
+        event.waitUntil(refresh(request, cache, request));
         return cached;
       }
-      const fresh = await refresh(event, request, cache, request);
+      const fresh = await refresh(request, cache, request);
       return fresh || Response.error();
     })()
   );
